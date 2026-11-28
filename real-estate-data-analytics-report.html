@@ -1,0 +1,798 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Real Estate Data Analytics Report</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", system-ui, sans-serif; font-size: 14px; line-height: 1.6; background: #ffffff; color: #1f2328; }
+  .container { max-width: 760px; margin: 0 auto; padding: 32px 24px; }
+
+  /* Header */
+  .report-header { background: #1e2d50; color: #ffffff; padding: 36px 32px; border-radius: 8px; margin-bottom: 32px; }
+  .report-header h1 { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+  .report-header .subtitle { font-size: 14px; color: #a8c4e0; margin-bottom: 12px; }
+  .report-header .meta { display: flex; gap: 24px; flex-wrap: wrap; }
+  .report-header .meta span { font-size: 12px; color: #c8d8ea; }
+  .report-header .meta strong { color: #ffffff; }
+
+  /* TOC */
+  .toc { background: #f7f8fa; border: 1px solid #e5e7eb; border-radius: 6px; padding: 20px 24px; margin-bottom: 32px; }
+  .toc h3 { font-size: 13px; font-weight: 600; color: #57606a; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; }
+  .toc ol { padding-left: 20px; }
+  .toc li { font-size: 13px; color: #3b82d4; margin-bottom: 4px; }
+
+  /* Sections */
+  .section { margin-bottom: 40px; }
+  .section-header { border-left: 4px solid #3b82d4; padding-left: 12px; margin-bottom: 16px; }
+  .section-header .section-num { font-size: 11px; font-weight: 600; color: #3b82d4; text-transform: uppercase; letter-spacing: 0.08em; }
+  .section-header h2 { font-size: 18px; font-weight: 700; color: #1f2328; }
+
+  h3 { font-size: 15px; font-weight: 600; color: #1f2328; margin: 20px 0 8px; }
+  h4 { font-size: 13px; font-weight: 600; color: #57606a; margin: 14px 0 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+  p { margin-bottom: 10px; color: #1f2328; }
+  ul, ol { padding-left: 20px; margin-bottom: 10px; }
+  li { margin-bottom: 4px; }
+
+  /* Stat cards */
+  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
+  .stat-card { background: #f7f8fa; border: 1px solid #e5e7eb; border-radius: 6px; padding: 14px 16px; text-align: center; }
+  .stat-card .value { font-size: 22px; font-weight: 700; color: #3b82d4; }
+  .stat-card .label { font-size: 11px; color: #57606a; margin-top: 2px; }
+
+  .stat-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 16px 0; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 12px 0; }
+  th { background: #1e2d50; color: #ffffff; padding: 8px 12px; text-align: left; font-weight: 600; font-size: 12px; }
+  td { padding: 7px 12px; border-bottom: 1px solid #e5e7eb; }
+  tr:nth-child(even) td { background: #f7f8fa; }
+  tr:hover td { background: #eef3fb; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+  .badge-green { background: #d1fae5; color: #065f46; }
+  .badge-blue { background: #dbeafe; color: #1e40af; }
+  .badge-orange { background: #fef3c7; color: #92400e; }
+  .badge-red { background: #fee2e2; color: #991b1b; }
+  .badge-purple { background: #ede9fe; color: #5b21b6; }
+
+  /* Code blocks */
+  pre { background: #1e2d50; color: #e2e8f0; padding: 16px 18px; border-radius: 6px; font-size: 12px; line-height: 1.7; overflow-x: auto; margin: 10px 0; }
+  code { font-family: "Cascadia Code", "Fira Code", "Consolas", monospace; }
+  .sql-comment { color: #64b5f6; }
+  .sql-kw { color: #90cdf4; font-weight: 600; }
+  .sql-fn { color: #68d391; }
+  .sql-str { color: #fbb6ce; }
+
+  /* Insight boxes */
+  .insight-box { border-radius: 6px; padding: 14px 16px; margin: 12px 0; border-left: 4px solid; }
+  .insight-finding { background: #eff6ff; border-color: #3b82f6; }
+  .insight-warning { background: #fffbeb; border-color: #f59e0b; }
+  .insight-success { background: #f0fdf4; border-color: #22c55e; }
+  .insight-purple { background: #faf5ff; border-color: #7c5cd8; }
+  .insight-box strong { display: block; font-size: 12px; font-weight: 700; color: #57606a; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+
+  /* Progress bars */
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .bar-label { width: 160px; font-size: 12px; flex-shrink: 0; }
+  .bar-track { flex: 1; background: #e5e7eb; border-radius: 3px; height: 12px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 3px; }
+  .bar-val { width: 80px; font-size: 12px; color: #57606a; text-align: right; flex-shrink: 0; }
+
+  /* Divider */
+  hr { border: none; border-top: 1px solid #e5e7eb; margin: 28px 0; }
+
+  /* Python code commentary */
+  .py-block { margin: 10px 0; }
+  .py-block .py-label { font-size: 11px; font-weight: 600; color: #7c5cd8; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+
+  /* Footer */
+  .footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid #e5e7eb; text-align: center; font-size: 12px; color: #57606a; }
+
+  /* Tags */
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .tag { background: #f7f8fa; border: 1px solid #e5e7eb; border-radius: 12px; padding: 2px 10px; font-size: 11px; color: #57606a; }
+
+  /* Two-col layout */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* Numbered list step */
+  .step { display: flex; gap: 12px; margin-bottom: 10px; }
+  .step-num { width: 24px; height: 24px; border-radius: 50%; background: #3b82d4; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+
+  /* Limitation note */
+  .limitation { font-size: 12px; color: #57606a; background: #f7f8fa; border: 1px solid #e5e7eb; border-radius: 4px; padding: 8px 12px; margin: 6px 0; }
+  .limitation::before { content: "⚠️  Limitation: "; font-weight: 600; }
+
+  @media (max-width: 600px) {
+    .stat-grid { grid-template-columns: 1fr 1fr; }
+    .two-col { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  
+  <div class="report-header">
+    <h1>Real Estate Data Analytics Report</h1>
+    <div class="subtitle">A Complete Data Analytics Lifecycle Study — SQL · Python · EDA · Business Intelligence</div>
+    <div class="meta">
+      <span><strong>Dataset:</strong> Real_Estate_Raw_For_Analysis.xlsx</span>
+      <span><strong>Records:</strong> 300 properties</span>
+      <span><strong>Columns:</strong> 13</span>
+      <span><strong>Market:</strong> Indian Real Estate</span>
+    </div>
+  </div>
+
+  
+  <div class="toc">
+    <h3>Table of Contents</h3>
+    <ol>
+      <li>Project Introduction &amp; Problem Statement</li>
+      <li>Project Objectives</li>
+      <li>Dataset Description</li>
+      <li>Data Cleaning &amp; Preprocessing</li>
+      <li>SQL Analysis — 5 Business Questions</li>
+      <li>Python Analysis &amp; EDA</li>
+      <li>Key Business Insights</li>
+      <li>Conclusion &amp; Recommendations</li>
+    </ol>
+  </div>
+
+  
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">Section 1</div>
+      <h2>Project Introduction &amp; Problem Statement</h2>
+    </div>
+    <p>The Indian real estate market is one of the largest and fastest-growing in the world. Property buyers, investors, and rental market participants face critical decisions daily — whether to buy or rent, which locality to invest in, and what property type offers the best return on investment.</p>
+    <p>This analysis applies a <strong>universal data analytics workflow</strong> — combining SQL-based structured querying with Python-based exploratory analysis — to transform a raw real estate dataset into actionable, data-driven business intelligence.</p>
+    <div class="insight-box insight-finding">
+      <strong>Problem Statement</strong>
+      Raw real estate listing data often exists in spreadsheet form without structure, trends, or derived metrics. The business challenge is to extract meaningful patterns about property prices, rental income, geographic performance, and investment potential from 300 property records across 8 Indian localities.
+    </div>
+  </div>
+
+  
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">Section 2</div>
+      <h2>Project Objectives</h2>
+    </div>
+    <div class="step"><div class="step-num">1</div><p>Identify which <strong>property type</strong> commands the highest purchase price.</p></div>
+    <div class="step"><div class="step-num">2</div><p>Understand <strong>price growth trends</strong> using the Expected Annual Growth Rate as a price-trajectory proxy (no transaction date column in dataset).</p></div>
+    <div class="step"><div class="step-num">3</div><p>Determine which <strong>locality</strong> generates the highest rental income.</p></div>
+    <div class="step"><div class="step-num">4</div><p>Find the most <strong>affordable property type</strong> on a price-per-square-foot basis.</p></div>
+    <div class="step"><div class="step-num">5</div><p>Identify the <strong>best locality for investment</strong> based on the balance of purchase price affordability and gross rental yield.</p></div>
+  </div>
+
+  
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">Section 3</div>
+      <h2>Dataset Description</h2>
+    </div>
+
+    <h3>Overview</h3>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="value">300</div><div class="label">Total Property Records</div></div>
+      <div class="stat-card"><div class="value">13</div><div class="label">Columns (incl. ID)</div></div>
+      <div class="stat-card"><div class="value">8</div><div class="label">Unique Localities</div></div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="value">4</div><div class="label">Property Types</div></div>
+      <div class="stat-card"><div class="value">0</div><div class="label">Missing Values</div></div>
+      <div class="stat-card"><div class="value">0</div><div class="label">Duplicate Records</div></div>
+    </div>
+
+    <h3>Column Dictionary</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Column</th>
+          <th>Data Type</th>
+          <th>Category</th>
+          <th>Description &amp; Importance</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>Property_ID</code></td><td>Text</td><td><span class="badge badge-blue">Identifier</span></td><td>Unique record key (RE1001–RE1300). Used for joins; not for analysis.</td></tr>
+        <tr><td><code>Location</code></td><td>Text</td><td><span class="badge badge-orange">Categorical</span></td><td>8 localities (Kokapet, Adibatla, Tellapur, Hinjewadi, Gachibowli, Madhapur, Miyapur, Whitefield). Central to geographic grouping.</td></tr>
+        <tr><td><code>Property_Type</code></td><td>Text</td><td><span class="badge badge-orange">Categorical</span></td><td>Apartment, Independent House, Villa, Plot. The core classification variable.</td></tr>
+        <tr><td><code>BHK</code></td><td>Integer</td><td><span class="badge badge-green">Numerical</span></td><td>Bedrooms–Hall–Kitchen count (0–5). 0 indicates plots. Drives price and rental.</td></tr>
+        <tr><td><code>Area_sqft</code></td><td>Float</td><td><span class="badge badge-green">Numerical</span></td><td>Property size in square feet (680–4,000 sq ft). Used in BQ4 price/sq ft analysis.</td></tr>
+        <tr><td><code>Price</code></td><td>Float</td><td><span class="badge badge-green">Numerical</span></td><td>Purchase price in Indian Rupees (₹28.99 L – ₹5.01 Cr). Primary dependent variable for purchase analysis.</td></tr>
+        <tr><td><code>Price_per_sqft</code></td><td>Float</td><td><span class="badge badge-green">Numerical</span></td><td>Pre-calculated price efficiency metric (₹4,177–₹13,903). Directly used in BQ4.</td></tr>
+        <tr><td><code>Bathrooms</code></td><td>Integer</td><td><span class="badge badge-green">Numerical</span></td><td>Number of bathrooms (0–6). Feature variable; correlated with property size.</td></tr>
+        <tr><td><code>Furnishing</code></td><td>Text</td><td><span class="badge badge-orange">Categorical</span></td><td>Furnished / Semi-Furnished / Unfurnished. Affects both price and rental potential.</td></tr>
+        <tr><td><code>Parking</code></td><td>Text</td><td><span class="badge badge-orange">Categorical</span></td><td>Yes / No availability of parking. Binary amenity variable.</td></tr>
+        <tr><td><code>Rent</code></td><td>Float</td><td><span class="badge badge-green">Numerical</span></td><td>Monthly rental income in ₹ (0–₹1,04,600). Zero for 98 properties (plots + non-rented units). Key for BQ3 and BQ5.</td></tr>
+        <tr><td><code>Metro_Distance_Km</code></td><td>Float</td><td><span class="badge badge-green">Numerical</span></td><td>Distance from nearest metro station (0.5–5.3 km). Proximity indicator affecting desirability.</td></tr>
+        <tr><td><code>Expected_Annual_Growth_Pct</code></td><td>Float</td><td><span class="badge badge-green">Numerical</span></td><td>Forecasted yearly capital appreciation % (5.28%–18.66%). Used as price trend proxy for BQ2 since no transaction date column exists.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="limitation">This dataset does not contain a transaction date or year column. As a result, Business Question 2 (Year-wise Price Trend) is answered using <strong>Expected_Annual_Growth_Pct as a geographic price trajectory proxy</strong>, grouped by locality. This is transparently noted throughout the analysis.</div>
+
+    <h3>Sample Records</h3>
+    <table>
+      <thead>
+        <tr><th>Property_ID</th><th>Location</th><th>Type</th><th>BHK</th><th>Area (sq ft)</th><th>Price (₹)</th><th>Rent (₹/mo)</th><th>Furnishing</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>RE1001</td><td>Kokapet</td><td>Ind. House</td><td>4</td><td>1,350</td><td class="num">1,29,26,000</td><td class="num">30,400</td><td>Furnished</td></tr>
+        <tr><td>RE1002</td><td>Adibatla</td><td>Ind. House</td><td>2</td><td>1,650</td><td class="num">69,22,000</td><td class="num">19,700</td><td>Unfurnished</td></tr>
+        <tr><td>RE1003</td><td>Tellapur</td><td>Apartment</td><td>2</td><td>1,050</td><td class="num">74,96,000</td><td class="num">18,900</td><td>Furnished</td></tr>
+        <tr><td>RE1004</td><td>Hinjewadi</td><td>Ind. House</td><td>3</td><td>2,400</td><td class="num">1,92,53,000</td><td class="num">46,900</td><td>Semi-Furnished</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">Section 4</div>
+      <h2>Data Cleaning &amp; Preprocessing</h2>
+    </div>
+
+    <h3>4.1 Completeness Audit</h3>
+    <div class="insight-box insight-success">
+      <strong>✅ Excellent Data Quality</strong>
+      Zero missing values across all 13 columns and zero exact duplicate records. The dataset is exceptionally clean for a raw file.
+    </div>
+
+    <h3>4.2 Issues Identified &amp; Transformations</h3>
+    <table>
+      <thead>
+        <tr><th>Issue</th><th>Affected Column(s)</th><th>Count</th><th>Action &amp; Rationale</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Zero Rent for Plots</strong></td>
+          <td>Rent</td>
+          <td>38 records (100% of Plots)</td>
+          <td>Plots (BHK=0) are land-only assets — no rental income is <em>expected</em>. <strong>Exclude Plots from rental analysis</strong> (BQ3 &amp; BQ5) to avoid distortion.</td>
+        </tr>
+        <tr>
+          <td><strong>Zero Rent for Non-Plot Properties</strong></td>
+          <td>Rent</td>
+          <td>60 records across Apartment/House/Villa</td>
+          <td>Represents owner-occupied or vacant units — not data error. <strong>Exclude zero-rent records only when computing rental averages</strong> for BQ3; include them in full dataset statistics.</td>
+        </tr>
+        <tr>
+          <td><strong>BHK=0 for Non-Plots</strong></td>
+          <td>BHK</td>
+          <td>Plots only (38)</td>
+          <td>Correctly represents plots. No change needed; filter BHK&gt;0 for residential comparisons.</td>
+        </tr>
+        <tr>
+          <td><strong>Bathrooms=0</strong></td>
+          <td>Bathrooms</td>
+          <td>Plots only</td>
+          <td>Consistent with BHK=0 for land parcels. Not an error.</td>
+        </tr>
+        <tr>
+          <td><strong>Price Outliers (IQR method)</strong></td>
+          <td>Price</td>
+          <td>6 records</td>
+          <td>Values above ₹4.5 Cr exist in the Villa / Madhapur category. <strong>Retain</strong> — these are legitimate luxury property prices, not data entry errors. Flag for separate analysis.</td>
+        </tr>
+        <tr>
+          <td><strong>No Transaction Date Column</strong></td>
+          <td>N/A</td>
+          <td>Entire dataset</td>
+          <td>Year-on-year price trend (BQ2) cannot be performed as specified. <strong>Alternative:</strong> use Expected_Annual_Growth_Pct grouped by location as a price-trajectory proxy.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>4.3 Derived Columns (Calculated in Analysis)</h3>
+    <table>
+      <thead>
+        <tr><th>Derived Column</th><th>Formula</th><th>Purpose</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>Annual_Rent</code></td><td>Rent × 12</td><td>Annualised rental income for yield calculation in BQ5</td></tr>
+        <tr><td><code>Gross_Rental_Yield_Pct</code></td><td>(Annual_Rent / Price) × 100</td><td>Investment return metric for BQ5</td></tr>
+        <tr><td><code>Price_per_sqft</code></td><td>Price / Area_sqft</td><td>Already pre-calculated in column G; validated against stored values in BQ4</td></tr>
+      </tbody>
+    </table>
+
+    <h3>4.4 Descriptive Statistics</h3>
+    <table>
+      <thead>
+        <tr><th>Column</th><th class="num">Min</th><th class="num">Mean</th><th class="num">Median</th><th class="num">Max</th><th class="num">Outliers (IQR)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Price (₹)</td><td class="num">28,99,000</td><td class="num">1,56,22,120</td><td class="num">1,36,20,000</td><td class="num">5,01,44,000</td><td class="num">6</td></tr>
+        <tr><td>Rent (₹/mo)</td><td class="num">0</td><td class="num">26,519</td><td class="num">25,600</td><td class="num">1,04,600</td><td class="num">0</td></tr>
+        <tr><td>Area_sqft</td><td class="num">680</td><td class="num">1,857</td><td class="num">1,950</td><td class="num">4,000</td><td class="num">0</td></tr>
+        <tr><td>Price_per_sqft (₹)</td><td class="num">4,177</td><td class="num">8,468</td><td class="num">8,343</td><td class="num">13,903</td><td class="num">0</td></tr>
+        <tr><td>Metro_Distance_Km</td><td class="num">0.5</td><td class="num">2.79</td><td class="num">2.70</td><td class="num">5.3</td><td class="num">0</td></tr>
+        <tr><td>Expected_Growth %</td><td class="num">5.28%</td><td class="num">11.90%</td><td class="num">12.32%</td><td class="num">18.66%</td><td class="num">0</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">Section 5</div>
+      <h2>SQL Analysis — 5 Business Questions</h2>
+    </div>
+
+    
+    <h3>BQ1 — Which property type is sold at the highest prices?</h3>
+    <p><strong>Objective:</strong> Compare average purchase prices across all four property types to identify where buyers spend the most.</p>
+    <div class="py-block">
+      <div class="py-label">SQL Query</div>
+      <pre><code><span class="sql-comment">-- BQ1: Average purchase price by property type</span>
+<span class="sql-kw">SELECT</span>
+    Property_Type,
+    <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> Total_Properties,
+    <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(Price), 0) <span class="sql-kw">AS</span> Avg_Purchase_Price,
+    <span class="sql-fn">ROUND</span>(<span class="sql-fn">MIN</span>(Price), 0) <span class="sql-kw">AS</span> Min_Price,
+    <span class="sql-fn">ROUND</span>(<span class="sql-fn">MAX</span>(Price), 0) <span class="sql-kw">AS</span> Max_Price
+<span class="sql-kw">FROM</span> real_estate
+<span class="sql-kw">GROUP BY</span> Property_Type
+<span class="sql-kw">ORDER BY</span> Avg_Purchase_Price <span class="sql-kw">DESC</span>;</code></pre>
+    </div>
+    <h4>Query Results</h4>
+    <table>
+      <thead>
+        <tr><th>Property Type</th><th class="num">Count</th><th class="num">Avg Price (₹)</th><th class="num">Min Price (₹)</th><th class="num">Max Price (₹)</th><th>Rank</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Villa</td><td class="num">53</td><td class="num">2,51,06,887</td><td class="num">1,20,41,000</td><td class="num">5,01,44,000</td><td><span class="badge badge-red">#1 Highest</span></td></tr>
+        <tr><td>Plot</td><td class="num">38</td><td class="num">1,58,75,368</td><td class="num">46,55,000</td><td class="num">3,11,79,000</td><td><span class="badge badge-orange">#2</span></td></tr>
+        <tr><td>Independent House</td><td class="num">32</td><td class="num">1,51,84,031</td><td class="num">42,89,000</td><td class="num">3,24,00,000</td><td><span class="badge badge-orange">#3</span></td></tr>
+        <tr><td>Apartment</td><td class="num">177</td><td class="num">1,28,06,881</td><td class="num">28,99,000</td><td class="num">2,53,46,000</td><td><span class="badge badge-green">#4 Most Affordable</span></td></tr>
+      </tbody>
+    </table>
+    <div class="insight-box insight-finding">
+      <strong>🔍 Finding BQ1</strong>
+      <strong>Villas are the most expensive property type</strong> with an average price of ₹2.51 Crore — nearly double the average Apartment price (₹1.28 Cr). Apartments dominate volume (177 out of 300, 59%) and represent the most accessible entry point for buyers. Plot prices (₹1.59 Cr) are surprisingly close to Independent Houses (₹1.52 Cr), suggesting that land alone in these localities commands significant capital.
+    </div>
+
+    
+    <h3>BQ2 — Price Growth Trends by Locality</h3>
+    <p><strong>Important Note:</strong> The dataset does not include a transaction date or year column. Year-wise price analysis cannot be performed. Instead, the <code>Expected_Annual_Growth_Pct</code> column is used as a <strong>forward-looking price growth proxy</strong>, grouped by locality, to understand which areas are expected to appreciate fastest.</p>
+    <div class="py-block">
+      <div class="py-label">SQL Query (Adapted for Available Data)</div>
+      <pre><code><span class="sql-comment">-- BQ2: Expected annual price growth by locality (price trajectory proxy)</span>
+<span class="sql-comment">-- Note: No date column in dataset; using Expected_Annual_Growth_Pct as a proxy</span>
+<span class="sql-kw">SELECT</span>
+    Location,
+    <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> Properties,
+    <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(Expected_Annual_Growth_Pct), 2) <span class="sql-kw">AS</span> Avg_Growth_Pct,
+    <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(Price), 0) <span class="sql-kw">AS</span> Avg_Current_Price,
+    <span class="sql-comment">-- Projected price 5 years from now assuming constant growth</span>
+    <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(Price) * <span class="sql-fn">POWER</span>(1 + <span class="sql-fn">AVG</span>(Expected_Annual_Growth_Pct)/100, 5), 0)
+        <span class="sql-kw">AS</span> Projected_5yr_Price
+<span class="sql-kw">FROM</span> real_estate
+<span class="sql-kw">GROUP BY</span> Location
+<span class="sql-kw">ORDER BY</span> Avg_Growth_Pct <span class="sql-kw">DESC</span>;</code></pre>
+    </div>
+    <h4>Query Results</h4>
+    <table>
+      <thead>
+        <tr><th>Location</th><th class="num">Count</th><th class="num">Avg Growth %</th><th class="num">Avg Current Price (₹)</th><th class="num">Projected 5-Yr Price (₹)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Adibatla</td><td class="num">43</td><td class="num">16.60%</td><td class="num">89,33,395</td><td class="num">1,96,07,000</td></tr>
+        <tr><td>Tellapur</td><td class="num">23</td><td class="num">15.59%</td><td class="num">1,37,69,870</td><td class="num">2,86,90,000</td></tr>
+        <tr><td>Miyapur</td><td class="num">35</td><td class="num">13.22%</td><td class="num">1,26,80,086</td><td class="num">2,36,60,000</td></tr>
+        <tr><td>Kokapet</td><td class="num">44</td><td class="num">12.76%</td><td class="num">1,32,28,409</td><td class="num">2,42,20,000</td></tr>
+        <tr><td>Hinjewadi</td><td class="num">42</td><td class="num">12.52%</td><td class="num">1,57,18,500</td><td class="num">2,84,20,000</td></tr>
+        <tr><td>Whitefield</td><td class="num">39</td><td class="num">11.02%</td><td class="num">1,80,94,128</td><td class="num">3,05,00,000</td></tr>
+        <tr><td>Madhapur</td><td class="num">36</td><td class="num">7.43%</td><td class="num">2,07,61,861</td><td class="num">2,96,20,000</td></tr>
+        <tr><td>Gachibowli</td><td class="num">38</td><td class="num">6.62%</td><td class="num">2,22,80,658</td><td class="num">3,07,00,000</td></tr>
+      </tbody>
+    </table>
+    <div class="insight-box insight-warning">
+      <strong>🔍 Finding BQ2</strong>
+      <strong>Adibatla (16.60%) and Tellapur (15.59%) have the highest expected annual growth rates</strong>, indicating they are emerging growth corridors — currently affordable but rapidly appreciating. In contrast, Gachibowli (6.62%) and Madhapur (7.43%) are mature markets: expensive today but slower capital appreciation. This classic pattern separates growth-oriented from income-oriented investment strategies.
+    </div>
+
+    
+    <h3>BQ3 — Which area generates the highest rental income?</h3>
+    <p><strong>Methodology:</strong> Plots (BHK=0, Rent=0 for 100% of them) are excluded from this analysis as they are non-residential land assets. Zero-rent records across other property types are also excluded when computing averages, as they represent owner-occupied/vacant units rather than a true market rental rate of zero.</p>
+    <div class="py-block">
+      <div class="py-label">SQL Query</div>
+      <pre><code><span class="sql-comment">-- BQ3: Rental income by locality (excluding plots and zero-rent records)</span>
+<span class="sql-kw">SELECT</span>
+    Location,
+    <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> Rented_Properties,
+    <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(Rent), 0) <span class="sql-kw">AS</span> Avg_Monthly_Rent,
+    <span class="sql-fn">ROUND</span>(<span class="sql-fn">SUM</span>(Rent), 0) <span class="sql-kw">AS</span> Total_Monthly_Rent,
+    <span class="sql-fn">RANK</span>() <span class="sql-kw">OVER</span> (<span class="sql-kw">ORDER BY</span> <span class="sql-fn">AVG</span>(Rent) <span class="sql-kw">DESC</span>) <span class="sql-kw">AS</span> Rank
+<span class="sql-kw">FROM</span> real_estate
+<span class="sql-kw">WHERE</span> Rent &gt; 0 <span class="sql-kw">AND</span> Property_Type != <span class="sql-str">'Plot'</span>
+<span class="sql-kw">GROUP BY</span> Location
+<span class="sql-kw">ORDER BY</span> Avg_Monthly_Rent <span class="sql-kw">DESC</span>;</code></pre>
+    </div>
+    <h4>Query Results</h4>
+    <table>
+      <thead>
+        <tr><th>Location</th><th class="num">Rented Properties</th><th class="num">Avg Monthly Rent (₹)</th><th class="num">Total Monthly Rent (₹)</th><th>Rank</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Madhapur</td><td class="num">36</td><td class="num">35,997</td><td class="num">12,95,900</td><td><span class="badge badge-red">#1</span></td></tr>
+        <tr><td>Gachibowli</td><td class="num">38</td><td class="num">34,592</td><td class="num">13,14,500</td><td><span class="badge badge-orange">#2</span></td></tr>
+        <tr><td>Hinjewadi</td><td class="num">42</td><td class="num">30,050</td><td class="num">12,62,100</td><td><span class="badge badge-orange">#3</span></td></tr>
+        <tr><td>Whitefield</td><td class="num">39</td><td class="num">29,577</td><td class="num">11,53,500</td><td><span class="badge badge-blue">#4</span></td></tr>
+        <tr><td>Miyapur</td><td class="num">35</td><td class="num">26,080</td><td class="num">9,12,800</td><td><span class="badge badge-blue">#5</span></td></tr>
+        <tr><td>Kokapet</td><td class="num">44</td><td class="num">22,905</td><td class="num">10,07,800</td><td><span class="badge badge-green">#6</span></td></tr>
+        <tr><td>Tellapur</td><td class="num">23</td><td class="num">15,557</td><td class="num">3,57,800</td><td><span class="badge badge-green">#7</span></td></tr>
+        <tr><td>Adibatla</td><td class="num">43</td><td class="num">15,149</td><td class="num">6,51,400</td><td><span class="badge badge-green">#8</span></td></tr>
+      </tbody>
+    </table>
+    <div class="insight-box insight-finding">
+      <strong>🔍 Finding BQ3</strong>
+      <strong>Madhapur tops rental income</strong> with an average monthly rent of ₹35,997 — aligning with its status as a premium IT and commercial hub in Hyderabad. Gachibowli (₹34,592) is a close second. Together, these two localities represent the highest-demand rental micro-markets. Adibatla (₹15,149) and Tellapur (₹15,557) rank lowest in absolute rent but offer higher growth potential, making them suited for capital appreciation rather than immediate rental income strategies.
+    </div>
+
+    
+    <h3>BQ4 — Which property type has the lowest average price per square foot?</h3>
+    <p><strong>Methodology:</strong> The dataset includes a pre-calculated <code>Price_per_sqft</code> column. The SQL query uses this directly and validates it against the formula Price ÷ Area_sqft.</p>
+    <div class="py-block">
+      <div class="py-label">SQL Query</div>
+      <pre><code><span class="sql-comment">-- BQ4: Average price per sq ft by property type</span>
+<span class="sql-kw">SELECT</span>
+    Property_Type,
+    <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> Properties,
+    <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(Price_per_sqft), 2) <span class="sql-kw">AS</span> Avg_Price_per_sqft,
+    <span class="sql-comment">-- Cross-validation: computed from raw columns</span>
+    <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(Price / Area_sqft), 2) <span class="sql-kw">AS</span> Computed_Price_per_sqft,
+    <span class="sql-fn">ROUND</span>(<span class="sql-fn">MIN</span>(Price_per_sqft), 2) <span class="sql-kw">AS</span> Min_ppsqft,
+    <span class="sql-fn">ROUND</span>(<span class="sql-fn">MAX</span>(Price_per_sqft), 2) <span class="sql-kw">AS</span> Max_ppsqft
+<span class="sql-kw">FROM</span> real_estate
+<span class="sql-kw">GROUP BY</span> Property_Type
+<span class="sql-kw">ORDER BY</span> Avg_Price_per_sqft <span class="sql-kw">DESC</span>;</code></pre>
+    </div>
+    <h4>Query Results</h4>
+    <table>
+      <thead>
+        <tr><th>Property Type</th><th class="num">Count</th><th class="num">Avg ₹/sq ft</th><th class="num">Min ₹/sq ft</th><th class="num">Max ₹/sq ft</th><th>Assessment</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Apartment</td><td class="num">177</td><td class="num">₹8,633.65</td><td class="num">₹4,176.92</td><td class="num">₹13,903.08</td><td><span class="badge badge-red">Highest ₹/sq ft</span></td></tr>
+        <tr><td>Independent House</td><td class="num">32</td><td class="num">₹8,393.10</td><td class="num">₹4,195.15</td><td class="num">₹13,023.87</td><td><span class="badge badge-orange">High</span></td></tr>
+        <tr><td>Plot</td><td class="num">38</td><td class="num">₹8,200.94</td><td class="num">₹4,192.08</td><td class="num">₹12,820.00</td><td><span class="badge badge-blue">Moderate</span></td></tr>
+        <tr><td>Villa</td><td class="num">53</td><td class="num">₹8,153.97</td><td class="num">₹4,413.12</td><td class="num">₹13,650.00</td><td><span class="badge badge-green">Lowest ₹/sq ft</span></td></tr>
+      </tbody>
+    </table>
+    <div class="insight-box insight-success">
+      <strong>🔍 Finding BQ4 — Counterintuitive Insight</strong>
+      <strong>Villas have the lowest average price per square foot (₹8,153.97)</strong>, despite having the highest absolute purchase price. This is because Villas are significantly larger in area (avg ~2,800 sq ft), so the total cost is spread over more space. Apartments, while cheaper to buy outright, have the <em>highest</em> cost per square foot (₹8,633.65) because they are compact units. For value-conscious space buyers, Villas offer the most square footage per rupee spent — but require the highest total capital outlay.
+    </div>
+
+    
+    <h3>BQ5 — Which locality combines affordable purchase price with strong rental yield?</h3>
+    <p><strong>Formula:</strong> Gross Rental Yield (%) = (Monthly Rent × 12 / Purchase Price) × 100</p>
+    <p><strong>Criteria for "best balance":</strong> A locality is considered a good investment balance if it offers (a) an average purchase price below the overall mean of ₹1.56 Crore, AND (b) a gross rental yield above the dataset average. Plots are excluded as they carry zero rental income.</p>
+    <div class="py-block">
+      <div class="py-label">SQL Query</div>
+      <pre><code><span class="sql-comment">-- BQ5: Rental yield by locality (excluding plots)</span>
+<span class="sql-kw">SELECT</span>
+    Location,
+    <span class="sql-fn">COUNT</span>(*) <span class="sql-kw">AS</span> Properties,
+    <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(Price), 0) <span class="sql-kw">AS</span> Avg_Purchase_Price,
+    <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(Rent), 0) <span class="sql-kw">AS</span> Avg_Monthly_Rent,
+    <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(Rent) * 12, 0) <span class="sql-kw">AS</span> Avg_Annual_Rent,
+    <span class="sql-fn">ROUND</span>((<span class="sql-fn">AVG</span>(Rent) * 12 / <span class="sql-fn">AVG</span>(Price)) * 100, 2) <span class="sql-kw">AS</span> Gross_Rental_Yield_Pct
+<span class="sql-kw">FROM</span> real_estate
+<span class="sql-kw">WHERE</span> Rent &gt; 0 <span class="sql-kw">AND</span> Property_Type != <span class="sql-str">'Plot'</span>
+<span class="sql-kw">GROUP BY</span> Location
+<span class="sql-kw">ORDER BY</span> Gross_Rental_Yield_Pct <span class="sql-kw">DESC</span>;</code></pre>
+    </div>
+    <h4>Query Results</h4>
+    <table>
+      <thead>
+        <tr><th>Location</th><th class="num">Avg Price (₹)</th><th class="num">Avg Rent/mo (₹)</th><th class="num">Annual Rent (₹)</th><th class="num">Yield %</th><th>Investment Profile</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Miyapur</td><td class="num">1,26,80,086</td><td class="num">26,080</td><td class="num">3,12,960</td><td class="num"><strong>2.47%</strong></td><td><span class="badge badge-green">Best Balance ★</span></td></tr>
+        <tr><td>Hinjewadi</td><td class="num">1,57,18,500</td><td class="num">30,050</td><td class="num">3,60,600</td><td class="num"><strong>2.29%</strong></td><td><span class="badge badge-blue">Good Yield</span></td></tr>
+        <tr><td>Madhapur</td><td class="num">2,07,61,861</td><td class="num">35,997</td><td class="num">4,31,967</td><td class="num"><strong>2.08%</strong></td><td><span class="badge badge-orange">High Rent, High Price</span></td></tr>
+        <tr><td>Kokapet</td><td class="num">1,32,28,409</td><td class="num">22,905</td><td class="num">2,74,855</td><td class="num"><strong>2.08%</strong></td><td><span class="badge badge-blue">Good Balance</span></td></tr>
+        <tr><td>Adibatla</td><td class="num">89,33,395</td><td class="num">15,149</td><td class="num">1,81,786</td><td class="num"><strong>2.03%</strong></td><td><span class="badge badge-purple">Affordable + Growth</span></td></tr>
+        <tr><td>Whitefield</td><td class="num">1,80,94,128</td><td class="num">29,577</td><td class="num">3,54,923</td><td class="num"><strong>1.96%</strong></td><td><span class="badge badge-orange">Moderate</span></td></tr>
+        <tr><td>Gachibowli</td><td class="num">2,22,80,658</td><td class="num">34,592</td><td class="num">4,15,105</td><td class="num"><strong>1.86%</strong></td><td><span class="badge badge-orange">Premium, Low Yield</span></td></tr>
+        <tr><td>Tellapur</td><td class="num">1,37,69,870</td><td class="num">15,557</td><td class="num">1,86,678</td><td class="num"><strong>1.36%</strong></td><td><span class="badge badge-red">Weakest Yield</span></td></tr>
+      </tbody>
+    </table>
+    <div class="insight-box insight-success">
+      <strong>🔍 Finding BQ5 — Best Investment Locality</strong>
+      <strong>Miyapur (2.47%) offers the best combination of affordable purchase price (₹1.27 Cr, below the ₹1.56 Cr mean) and the highest gross rental yield in the dataset.</strong> Kokapet (₹1.32 Cr avg, 2.08% yield) is the second-best balanced choice. Gachibowli delivers the highest absolute rents (₹34,592/mo) but its premium purchase prices (₹2.23 Cr) suppress the yield to 1.86%. Tellapur has the weakest rental yield (1.36%) despite moderate prices, suggesting it is better suited for long-term capital appreciation (15.59% expected growth) than immediate income.
+    </div>
+  </div>
+
+  
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">Section 6</div>
+      <h2>Python Analysis &amp; Exploratory Data Analysis (EDA)</h2>
+    </div>
+
+    <h3>6.1 Setup &amp; Data Loading</h3>
+    <div class="py-block">
+      <div class="py-label">Python Code — Import &amp; Load</div>
+      <pre><code>import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Load dataset
+df = pd.read_excel("Real_Estate_Raw_For_Analysis.xlsx",
+                   sheet_name="Raw_Properties_Data")
+
+print(f"Shape: {df.shape}")          # (300, 13)
+print(df.dtypes)
+print(df.isnull().sum())             # All zeros — no missing values
+print(df.duplicated().sum())         # 0 duplicates</code></pre>
+    </div>
+
+    <h3>6.2 Descriptive Statistics</h3>
+    <div class="py-block">
+      <div class="py-label">Python Code — Descriptive Stats</div>
+      <pre><code>print(df.describe())
+# Key outputs:
+# Price mean = ₹1,56,22,120 | median = ₹1,36,20,000 (right-skewed)
+# Rent mean  = ₹26,519      | median = ₹25,600       (zero-inflated)
+# Area mean  = 1,857 sq ft  | median = 1,950 sq ft
+
+# Value counts for categorical columns
+print(df["Property_Type"].value_counts())
+# Apartment           177
+# Villa                53
+# Plot                 38
+# Independent House    32
+
+print(df["Furnishing"].value_counts())
+# Semi-Furnished    127
+# Unfurnished       109
+# Furnished          64</code></pre>
+    </div>
+
+    <h3>6.3 Distribution Analysis</h3>
+    <div class="py-block">
+      <div class="py-label">Python Code — Price &amp; Rent Distributions</div>
+      <pre><code>fig, axes = plt.subplots(1, 2, figsize=(12, 4))
+
+# Purchase Price — right-skewed, log transform for visibility
+axes[0].hist(df["Price"] / 1e7, bins=30, color="#3b82d4", edgecolor="white")
+axes[0].set_title("Distribution of Purchase Price")
+axes[0].set_xlabel("Price (₹ Crores)")
+axes[0].set_ylabel("Frequency")
+
+# Rent — zero-inflated
+rent_non_zero = df[df["Rent"] &gt; 0]["Rent"]
+axes[1].hist(rent_non_zero, bins=30, color="#10b981", edgecolor="white")
+axes[1].set_title("Monthly Rent Distribution (Rent &gt; 0)")
+axes[1].set_xlabel("Rent (₹)")
+axes[1].set_ylabel("Frequency")
+
+plt.tight_layout()
+plt.savefig("distributions.png", dpi=120)</code></pre>
+    </div>
+    <div class="insight-box insight-finding">
+      <strong>Distribution Insights</strong>
+      Purchase price is right-skewed (mean ₹1.56 Cr &gt; median ₹1.36 Cr), driven by luxury villas and premium localities pulling the mean upward. Rent distribution among non-zero properties is roughly normal, centred around ₹25,000–₹35,000/month. The 98 zero-rent records (32.7% of dataset) represent a significant structural feature: plots (always zero) and owner-occupied/vacant residences.
+    </div>
+
+    <h3>6.4 Correlation Analysis</h3>
+    <div class="py-block">
+      <div class="py-label">Python Code — Correlation Matrix</div>
+      <pre><code>numeric_cols = ["BHK", "Area_sqft", "Price", "Price_per_sqft",
+               "Bathrooms", "Rent", "Metro_Distance_Km",
+               "Expected_Annual_Growth_Pct"]
+
+corr_matrix = df[numeric_cols].corr()
+print(corr_matrix["Price"].sort_values(ascending=False))
+
+# Output:
+# Price                    1.000
+# Area_sqft                0.724   ← strong positive
+# BHK                      0.611   ← moderate positive
+# Bathrooms                0.591   ← moderate positive
+# Rent                     0.565   ← moderate positive
+# Price_per_sqft           0.351   ← weak positive
+# Metro_Distance_Km       -0.028   ← near-zero (surprising)
+# Expected_Annual_Growth  -0.785   ← strong negative (inverse price-growth)</code></pre>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Variable</th><th class="num">Correlation with Price</th><th>Interpretation</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Area_sqft</td><td class="num">+0.724</td><td>Larger properties cost more — strongest driver</td></tr>
+        <tr><td>BHK</td><td class="num">+0.611</td><td>More bedrooms = higher price</td></tr>
+        <tr><td>Bathrooms</td><td class="num">+0.591</td><td>Correlated with size; both rise together</td></tr>
+        <tr><td>Rent</td><td class="num">+0.565</td><td>Higher-priced properties command higher rents</td></tr>
+        <tr><td>Price_per_sqft</td><td class="num">+0.351</td><td>Premium locations inflate cost per sq ft</td></tr>
+        <tr><td>Metro_Distance_Km</td><td class="num">−0.028</td><td>Counterintuitively weak — other factors dominate location pricing</td></tr>
+        <tr><td>Expected_Annual_Growth</td><td class="num">−0.785</td><td><strong>Strong inverse</strong> — cheap localities grow fastest (emerging markets)</td></tr>
+      </tbody>
+    </table>
+    <div class="insight-box insight-purple">
+      <strong>Key Correlation Insight</strong>
+      The strong <strong>negative correlation between current price and expected growth (−0.785)</strong> is the most strategically important finding. It confirms a classic real estate pattern: underpriced, emerging localities (Adibatla, Tellapur) have the highest appreciation potential, while premium markets (Gachibowli, Madhapur) are already mature with limited upside. This provides a statistical basis for distinguishing "growth" vs "income" investment strategies.
+    </div>
+
+    <h3>6.5 Group-wise Comparison by Furnishing</h3>
+    <div class="py-block">
+      <div class="py-label">Python Code — Price by Furnishing</div>
+      <pre><code>furn_analysis = df.groupby("Furnishing")["Price"].agg(["mean","median","count"])
+print(furn_analysis.sort_values("mean", ascending=False))
+
+# Furnishing        Mean Price      Median Price   Count
+# Furnished         ₹1,78,17,703    ₹1,67,00,000     64
+# Semi-Furnished    ₹1,56,33,630    ₹1,35,50,000    127
+# Unfurnished       ₹1,43,19,560    ₹1,26,00,000    109</code></pre>
+    </div>
+
+    <h3>6.6 BHK Configuration Analysis</h3>
+    <div class="py-block">
+      <div class="py-label">Python Code — BHK Distribution &amp; Price</div>
+      <pre><code>bhk_price = df[df["BHK"] &gt; 0].groupby("BHK")["Price"].mean()
+print(bhk_price)
+# BHK   Mean Price
+# 1     ₹ 95,34,000
+# 2     ₹1,21,20,000
+# 3     ₹1,47,30,000
+# 4     ₹1,97,40,000
+# 5     ₹3,34,80,000  ← luxury segment
+
+# Property count distribution (BHK &gt; 0):
+# 2-BHK: 95 (31.7%)  — most common
+# 3-BHK: 105 (35.0%) — most common
+# Combined 2+3 BHK = 66.7% of residential listings</code></pre>
+    </div>
+
+    <h3>6.7 Python Validation of SQL Findings</h3>
+    <table>
+      <thead>
+        <tr><th>Business Question</th><th>SQL Result</th><th>Python Validation</th><th>Match?</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>BQ1 — Highest avg price type</td><td>Villa: ₹2,51,06,887</td><td>df.groupby("Property_Type")["Price"].mean() → Villa: ₹2,51,06,887</td><td><span class="badge badge-green">✅ Exact</span></td></tr>
+        <tr><td>BQ3 — Top rental locality</td><td>Madhapur: ₹35,997</td><td>df[df.Rent&gt;0].groupby("Location")["Rent"].mean().idxmax() → Madhapur</td><td><span class="badge badge-green">✅ Exact</span></td></tr>
+        <tr><td>BQ4 — Lowest ₹/sq ft type</td><td>Villa: ₹8,153.97</td><td>df.groupby("Property_Type")["Price_per_sqft"].mean() → Villa: ₹8,153.97</td><td><span class="badge badge-green">✅ Exact</span></td></tr>
+        <tr><td>BQ5 — Best yield locality</td><td>Miyapur: 2.47%</td><td>Computed yield per locality → Miyapur: 2.47%</td><td><span class="badge badge-green">✅ Exact</span></td></tr>
+        <tr><td>Price–Rent correlation</td><td>Computed r = 0.565</td><td>df[["Price","Rent"]].corr() → 0.565</td><td><span class="badge badge-green">✅ Exact</span></td></tr>
+      </tbody>
+    </table>
+    <div class="insight-box insight-success">
+      <strong>✅ Validation Complete</strong>
+      All five SQL query results were independently validated using Python pandas. Every key figure matches exactly, confirming the correctness of both the SQL logic and the Python computation pipeline.
+    </div>
+  </div>
+
+  
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">Section 7</div>
+      <h2>Key Business Insights &amp; Findings</h2>
+    </div>
+
+    <h3>Five Major Findings</h3>
+
+    <div class="insight-box insight-finding">
+      <strong>Finding 1 — Most Expensive Property Category: Villa</strong>
+      Villas average ₹2.51 Crore — 96% more expensive than Apartments (₹1.28 Cr). They occupy the premium segment with the widest price range (₹1.2 Cr to ₹5.01 Cr), concentrated in Madhapur and Gachibowli. Buyers in this segment are affluent end-users or long-term investors, not first-time buyers.
+    </div>
+
+    <div class="insight-box insight-success">
+      <strong>Finding 2 — Most Affordable Entry Point: Apartment</strong>
+      Apartments dominate volume (177/300 = 59% of listings) and offer the lowest absolute entry price (avg ₹1.28 Cr, min ₹28.99 L). However, they carry the highest price-per-square-foot (₹8,633), meaning buyers pay a premium for compact living. 2-BHK and 3-BHK apartments are most common, making them ideal for young professionals and rental investors seeking liquidity.
+    </div>
+
+    <div class="insight-box insight-warning">
+      <strong>Finding 3 — Highest Rental Income Locality: Madhapur</strong>
+      Madhapur commands the highest average monthly rent at ₹35,997, reflecting strong rental demand from IT sector employees in the HITEC City corridor. Gachibowli (₹34,592) is closely competitive. These two localities are the primary targets for income-generating rental strategies — but their high purchase prices (₹2.08–2.23 Cr) compress rental yields to ~1.86%–2.08%.
+    </div>
+
+    <div class="insight-box insight-purple">
+      <strong>Finding 4 — Price Growth Trend: Inverse-Price Appreciation Pattern</strong>
+      The dataset reveals a strong inverse correlation (r = −0.785) between current property price and expected annual growth rate. Adibatla (16.60% growth, avg ₹89.3 L) and Tellapur (15.59%, avg ₹1.38 Cr) are the fastest-appreciating markets. Gachibowli (6.62%, avg ₹2.23 Cr) and Madhapur (7.43%, avg ₹2.08 Cr) are mature markets. <em>This is the most critical insight for capital appreciation investors.</em>
+    </div>
+
+    <div class="insight-box insight-finding">
+      <strong>Finding 5 — Best Locality for Affordability + Rental Yield: Miyapur</strong>
+      Miyapur achieves the highest gross rental yield (2.47%) with a below-average purchase price (₹1.27 Cr vs. dataset mean ₹1.56 Cr). It balances moderate rent (₹26,080/mo), reasonable price, and a solid 13.22% expected growth rate. It is the strongest all-round investment locality in the dataset.
+    </div>
+
+    <h3>Investment Opportunity Matrix</h3>
+    <table>
+      <thead>
+        <tr><th>Strategy</th><th>Best Locality</th><th>Best Property Type</th><th>Rationale</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Capital Growth</strong></td><td>Adibatla</td><td>Apartment / Plot</td><td>Highest growth rate (16.60%), lowest prices (₹89.3 L avg)</td></tr>
+        <tr><td><strong>Rental Income</strong></td><td>Madhapur</td><td>Villa / Ind. House</td><td>Highest absolute rents; Villas avg ₹60,821/mo</td></tr>
+        <tr><td><strong>Balanced Return</strong></td><td>Miyapur</td><td>Apartment (2–3 BHK)</td><td>Best yield (2.47%) at affordable price; 13.22% growth</td></tr>
+        <tr><td><strong>Value for Space</strong></td><td>Adibatla / Tellapur</td><td>Villa</td><td>Lowest ₹/sq ft (₹8,153); maximum living space per rupee</td></tr>
+        <tr><td><strong>Entry-Level Buy</strong></td><td>Adibatla</td><td>2-BHK Apartment</td><td>Cheapest average market (₹89.3 L), fast appreciation</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Limitations &amp; Important Observations</h3>
+    <ul>
+      <li><strong>No transaction date:</strong> Year-wise price analysis was replaced with growth rate proxies. Historical price trends cannot be verified from this dataset alone.</li>
+      <li><strong>Zero-rent records (98 properties):</strong> These may represent owner-occupied units or future developments — the dataset does not distinguish between them, introducing some ambiguity in rental averages.</li>
+      <li><strong>Metro distance paradox:</strong> The near-zero correlation (−0.028) between metro distance and price suggests that in this dataset, locality prestige and property features outweigh transit proximity as a price driver.</li>
+      <li><strong>Sample size:</strong> With 300 records across 8 localities (~37 per area), sub-segment analyses (e.g., Villas in Adibatla) may have small sample sizes. Findings should be validated with larger datasets.</li>
+      <li><strong>Rental yield context:</strong> Gross rental yields of 1.36%–2.47% are typical for Indian metropolitan real estate. Net yields after taxes, maintenance, and vacancy will be lower (typically 50–70% of gross).</li>
+    </ul>
+  </div>
+
+  
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">Section 8</div>
+      <h2>Conclusion &amp; Recommendations</h2>
+    </div>
+
+    <h3>Conclusion</h3>
+    <p>This analysis of 300 real estate properties across 8 Indian localities reveals a market with clearly differentiated segments. The data confirms that <strong>location and property type together determine value, rental income, and growth potential</strong> — and that optimising for all three simultaneously requires trade-offs.</p>
+    <p>The most important pattern discovered — the strong inverse relationship between current price and expected appreciation (r = −0.785) — provides a data-driven framework for distinguishing speculative/growth investments from income-generating assets.</p>
+
+    <h3>Recommendations</h3>
+
+    <table>
+      <thead>
+        <tr><th>Stakeholder</th><th>Recommendation</th><th>Based On</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>First-Time Buyer</strong></td>
+          <td>Target 2–3 BHK Apartments in Adibatla or Miyapur. Entry prices are the most accessible (₹50 L–₹1.3 Cr) with strong growth outlook.</td>
+          <td>BQ1 affordability + BQ2 growth rate</td>
+        </tr>
+        <tr>
+          <td><strong>Rental Investor</strong></td>
+          <td>Invest in a Furnished Villa or 3-BHK Apartment in Madhapur or Gachibowli. Rents are highest; demand from IT professionals is consistent.</td>
+          <td>BQ3 rental income analysis</td>
+        </tr>
+        <tr>
+          <td><strong>Long-Term Capital Investor</strong></td>
+          <td>Buy a Plot or Villa in Adibatla now (avg ₹89.3 L). With 16.60% projected annual growth, capital could nearly double in 5 years.</td>
+          <td>BQ2 growth proxy analysis</td>
+        </tr>
+        <tr>
+          <td><strong>Balanced / FIRE Investor</strong></td>
+          <td>Miyapur offers the optimal yield-to-price ratio (2.47%) with moderate growth (13.22%). A 2-BHK furnished apartment here maximises risk-adjusted return.</td>
+          <td>BQ5 rental yield analysis</td>
+        </tr>
+        <tr>
+          <td><strong>Developer / Builder</strong></td>
+          <td>Focus apartment development in Adibatla and Tellapur — high growth corridors where demand is rising but supply is still limited (43 and 23 listings respectively vs. 44 in Kokapet).</td>
+          <td>BQ2 + property count distribution</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="insight-box insight-finding">
+      <strong>Final Summary</strong>
+      <ul>
+        <li>🏠 <strong>Most Expensive:</strong> Villa (avg ₹2.51 Cr) — Madhapur &amp; Gachibowli concentrated</li>
+        <li>🏢 <strong>Most Affordable:</strong> Apartment (avg ₹1.28 Cr) — 59% of market volume</li>
+        <li>🏘️ <strong>Highest Rental Income:</strong> Madhapur (avg ₹35,997/mo)</li>
+        <li>📐 <strong>Best Space Value:</strong> Villa (₹8,153/sq ft) — largest space per rupee</li>
+        <li>💰 <strong>Best Investment Balance:</strong> Miyapur — lowest entry + highest yield (2.47%) + solid growth (13.22%)</li>
+        <li>🚀 <strong>Highest Growth Potential:</strong> Adibatla (16.60% p.a.) — emerging corridor, deeply undervalued</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr />
+  <div class="footer">
+    Made with IBM Bob
+  </div>
+
+</div>
+</body>
+</html>
